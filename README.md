@@ -66,6 +66,8 @@ repository; raw outputs live under `audit/`.
   100.0, alt-impl 100.0, nop below the 80 pass threshold, and three
   negative controls (build failure, feature-disabling stub,
   out-of-scope test edit) each forced to 0.0 by blocking criteria.
+- Cold build plus full test suite on the reference tree: 2.18
+  seconds wall clock, well inside the 2 vCPU and 4 GB budget.
 - License scan (`audit/compliance_scan.txt`,
   `audit/spdx_inventory.json`): zero blocked licenses, zero
   weak-copyleft, zero unknown, zero secret or PII hits.

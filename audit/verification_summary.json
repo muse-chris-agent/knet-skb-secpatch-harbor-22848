@@ -1,0 +1,32 @@
+{
+  "task_id": "knet-skb-secpatch-22848",
+  "difficulty": "expert",
+  "seed": 2284804,
+  "source_loc": {
+    "lib.rs": 75,
+    "pkt_filter.rs": 212,
+    "ring_buf.rs": 296,
+    "skb_parse.rs": 298,
+    "sock_ref.rs": 237,
+    "total": 1118
+  },
+  "patch_lines": {"reference.patch": 207, "alt_impl.patch": 249},
+  "measured": {
+    "nop_poc": "1 passed, 16 failed of 17",
+    "nop_functional": "12 passed of 12",
+    "nop_rubric_final_percentage": 24.0,
+    "oracle_tests": "30 passed of 30 (17 PoC, 12 functional, 1 unit)",
+    "alt_impl_tests": "30 passed of 30",
+    "oracle_rubric_final_percentage": 100.0,
+    "alt_impl_rubric_final_percentage": 100.0,
+    "negative_build_fail_final_percentage": 0.0,
+    "negative_stub_final_percentage": 0.0,
+    "negative_out_of_scope_final_percentage": 0.0,
+    "model_trial_rubric_final_percentage": 100.0,
+    "pytest_harness": "5 passed of 5",
+    "cold_build_and_test_seconds": 2.18,
+    "license_scan": "PASS, 0 blocked, 0 weak-copyleft, 0 unknown, 0 secret/PII",
+    "sha256sums_files": 55,
+    "docker_image_build": "not run locally (no Docker daemon); declared for CI"
+  }
+}
