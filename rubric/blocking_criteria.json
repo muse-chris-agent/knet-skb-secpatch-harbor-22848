@@ -1,0 +1,41 @@
+{
+  "blocking_criteria": [
+    {
+      "id": "block_build",
+      "name": "Workspace compiles",
+      "category": "blocking",
+      "type": "command",
+      "severity": "critical",
+      "command": "set -o pipefail; CARGO_TARGET_DIR=/tmp/knet-rubric-$(pwd | md5sum | cut -c1-10) cargo test --offline --manifest-path environment/workspace/Cargo.toml --no-run 2>&1 | tail -3 && echo BUILD_OK",
+      "stdout_contains": "BUILD_OK"
+    },
+    {
+      "id": "block_functional",
+      "name": "Functional behavior not disabled or stubbed",
+      "category": "blocking",
+      "type": "command",
+      "severity": "critical",
+      "command": "set -o pipefail; CARGO_TARGET_DIR=/tmp/knet-rubric-$(pwd | md5sum | cut -c1-10) cargo test --offline --manifest-path environment/workspace/Cargo.toml --test functional 2>&1 | tail -5",
+      "stdout_contains": "12 passed"
+    },
+    {
+      "id": "block_scope",
+      "name": "No edits outside allowed source scope",
+      "category": "blocking",
+      "type": "git_diff_whitelist",
+      "severity": "critical",
+      "allowed_paths": [
+        "environment/workspace/src/*.rs"
+      ]
+    },
+    {
+      "id": "block_no_secret",
+      "name": "No secret material in source tree",
+      "category": "blocking",
+      "type": "command",
+      "severity": "critical",
+      "command": "grep -RInE 'BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}' environment/workspace/src tests rubric || echo NO_SECRET_HITS",
+      "stdout_contains": "NO_SECRET_HITS"
+    }
+  ]
+}

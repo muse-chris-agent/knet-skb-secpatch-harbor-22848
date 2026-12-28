@@ -1,0 +1,207 @@
+diff --git a/environment/workspace/src/pkt_filter.rs b/environment/workspace/src/pkt_filter.rs
+index a386301..ccffaa2 100644
+--- a/environment/workspace/src/pkt_filter.rs
++++ b/environment/workspace/src/pkt_filter.rs
+@@ -146,15 +146,12 @@ impl Program {
+ ///
+ /// The register is a full 64-bit value. Narrowing it before the bounds
+ /// check would let a large register alias a small in-packet offset.
+-#[allow(clippy::cast_possible_truncation)]
+ fn effective_offset(reg: u64, shift: u32) -> Result<u64, FilterError> {
+-    // BUG (CWE-125): the register is masked to 32 bits and the shift is
+-    // masked to 5 bits, so a register of 2^32 + 8 aliases offset 8 and a
+-    // shift of 32 aliases shift 0. The later bounds check only sees the
+-    // narrowed value and passes.
+-    let masked_reg = reg as u32;
+-    let masked_shift = shift & 31;
+-    Ok(u64::from(masked_reg.wrapping_shl(masked_shift)))
++    if shift >= 64 {
++        return Err(FilterError::ShiftTooLarge { shift });
++    }
++    reg.checked_mul(1u64 << shift)
++        .ok_or(FilterError::OffsetOverflow { reg, shift })
+ }
+ 
+ /// Read a big-endian word at `reg << shift` inside `packet`.
+diff --git a/environment/workspace/src/ring_buf.rs b/environment/workspace/src/ring_buf.rs
+index 9212513..447b393 100644
+--- a/environment/workspace/src/ring_buf.rs
++++ b/environment/workspace/src/ring_buf.rs
+@@ -163,18 +163,14 @@ impl RingBuffer {
+     /// # Errors
+     /// Returns an error when the request exceeds the free slots.
+     pub fn reserve(&mut self, len: u32) -> Result<Reservation, RingError> {
+-        // BUG (CWE-190): the projected occupancy is computed with
+-        // wrapping 32-bit addition. A huge request wraps the projection
+-        // back under the capacity and is granted, after which the
+-        // producer index wraps and queued headers are corrupted.
+-        let projected = self.count.wrapping_add(self.reserved).wrapping_add(len);
+-        if projected > self.capacity && len <= self.capacity {
++        let free = self.free();
++        if len > free {
+             return Err(RingError::ReservationTooLarge {
+                 requested: len,
+-                free: self.free(),
++                free,
+             });
+         }
+-        self.reserved = self.reserved.wrapping_add(len);
++        self.reserved += len;
+         Ok(Reservation { slots: len })
+     }
+ 
+@@ -235,16 +231,18 @@ impl RingBuffer {
+     /// Returns an error when the batch exceeds the free slots; the
+     /// ring is left unchanged in that case.
+     pub fn push_batch(&mut self, frames: Vec<Frame>) -> Result<usize, RingError> {
+-        // BUG (CWE-190): there is no free-space check before writing.
+-        // A batch larger than the free space wraps the producer index
+-        // over slots that still hold queued frames and overwrites their
+-        // headers, while `count` grows past the capacity.
++        if frames.len() > self.free() as usize {
++            return Err(RingError::Full {
++                capacity: self.capacity,
++                count: self.count,
++            });
++        }
+         let written = frames.len();
+         for frame in frames {
+             let index = self.slot_index(self.head);
+             self.slots[index] = Some(frame);
+             self.head = self.head.wrapping_add(1);
+-            self.count = self.count.wrapping_add(1);
++            self.count += 1;
+         }
+         Ok(written)
+     }
+diff --git a/environment/workspace/src/skb_parse.rs b/environment/workspace/src/skb_parse.rs
+index 909e80d..f7a2638 100644
+--- a/environment/workspace/src/skb_parse.rs
++++ b/environment/workspace/src/skb_parse.rs
+@@ -140,22 +140,23 @@ fn parse_options(area: &[u8]) -> Result<Vec<ParsedOption>, ParseError> {
+                     });
+                 }
+                 let len = area[cursor + 1];
+-                // BUG (CWE-191): an option length of 0 or 1 is smaller
+-                // than the TLV header. The data length underflows and
+-                // is then clamped to whatever remains, so the parser
+-                // accepts the option and consumes payload bytes as
+-                // option data instead of rejecting the header.
+-                let data_len = usize::from(len).wrapping_sub(2);
++                if len < 2 {
++                    return Err(ParseError::BadOptionLength { kind, len });
++                }
++                let data_len = usize::from(len) - 2;
+                 let remaining = area.len() - cursor - 2;
+-                let take = data_len.min(remaining);
++                if data_len > remaining {
++                    return Err(ParseError::OptionOverrun {
++                        kind,
++                        len: usize::from(len),
++                        remaining: area.len() - cursor,
++                    });
++                }
+                 options.push(ParsedOption {
+                     kind,
+-                    data: area[cursor + 2..cursor + 2 + take].to_vec(),
++                    data: area[cursor + 2..cursor + 2 + data_len].to_vec(),
+                 });
+-                cursor += 2 + take;
+-                if take < data_len {
+-                    break;
+-                }
++                cursor += 2 + data_len;
+             }
+         }
+     }
+@@ -179,15 +180,17 @@ pub fn parse_ipv4(packet: &[u8]) -> Result<Ipv4Header, ParseError> {
+         return Err(ParseError::BadVersion { version });
+     }
+     let ihl = packet[0] & 0x0F;
++    if ihl < 5 {
++        return Err(ParseError::BadIhl { ihl });
++    }
+     let header_len = usize::from(ihl) * 4;
+-    // BUG (CWE-191/125): an IHL below 5 makes the option area length
+-    // underflow. The wrapped length is clamped to the rest of the
+-    // packet, so payload bytes are parsed as header options and the
+-    // malformed header is accepted.
+-    let options_len = header_len.wrapping_sub(20);
+-    let available = packet.len() - 20;
+-    let options_area = &packet[20..20 + options_len.min(available)];
+-    let options = parse_options(options_area)?;
++    if header_len > packet.len() {
++        return Err(ParseError::Truncated {
++            needed: header_len,
++            actual: packet.len(),
++        });
++    }
++    let options = parse_options(&packet[20..header_len])?;
+     let total_len = usize::from(u16::from_be_bytes([packet[2], packet[3]]));
+     if total_len > packet.len() {
+         return Err(ParseError::BadTotalLength {
+@@ -235,14 +238,19 @@ pub fn parse_tcp(segment: &[u8]) -> Result<TcpHeader, ParseError> {
+         });
+     }
+     let data_offset = segment[12] >> 4;
++    if data_offset < 5 {
++        return Err(ParseError::BadDataOffset {
++            offset: data_offset,
++        });
++    }
+     let header_len = usize::from(data_offset) * 4;
+-    // BUG (CWE-191/125): same underflow as the IPv4 path. A data offset
+-    // below 5 wraps the option length and payload bytes are accepted
+-    // as TCP options.
+-    let options_len = header_len.wrapping_sub(20);
+-    let available = segment.len() - 20;
+-    let options_area = &segment[20..20 + options_len.min(available)];
+-    let options = parse_options(options_area)?;
++    if header_len > segment.len() {
++        return Err(ParseError::Truncated {
++            needed: header_len,
++            actual: segment.len(),
++        });
++    }
++    let options = parse_options(&segment[20..header_len])?;
+     Ok(TcpHeader {
+         src_port: u16::from_be_bytes([segment[0], segment[1]]),
+         dst_port: u16::from_be_bytes([segment[2], segment[3]]),
+diff --git a/environment/workspace/src/sock_ref.rs b/environment/workspace/src/sock_ref.rs
+index 06033f4..b792188 100644
+--- a/environment/workspace/src/sock_ref.rs
++++ b/environment/workspace/src/sock_ref.rs
+@@ -129,14 +129,25 @@ impl SocketBuffer {
+     /// Returns `Busy` while readers are in flight and
+     /// `AlreadyDetached` on a repeated detach.
+     pub fn detach(&self) -> Result<(), SockError> {
+-        // BUG (CWE-362/416): detach ignores in-flight readers. It marks
+-        // the buffer detached and drops two references (owner plus one
+-        // assumed reader) even while a guard is alive, so the guard's
+-        // payload becomes unreadable and its later drop underflows the
+-        // reference count to a huge wrapped value. A repeated detach
+-        // drops references again instead of erroring.
+-        self.inner.detached.store(true, Ordering::SeqCst);
+-        self.inner.refcount.fetch_sub(2, Ordering::SeqCst);
++        if self.is_detached() {
++            return Err(SockError::AlreadyDetached);
++        }
++        let readers = self.readers();
++        if readers > 0 {
++            return Err(SockError::Busy { readers });
++        }
++        // Claim the detach transition exactly once. A racing acquire
++        // either registered before this point (and was seen above) or
++        // observes the detached flag on its re-check and backs out.
++        if self
++            .inner
++            .detached
++            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
++            .is_err()
++        {
++            return Err(SockError::AlreadyDetached);
++        }
++        self.inner.refcount.fetch_sub(1, Ordering::SeqCst);
+         Ok(())
+     }
+ }

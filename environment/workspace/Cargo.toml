@@ -1,0 +1,17 @@
+[package]
+name = "knet-skb"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Clean-room kernel networking packet-buffer subsystem for a security patching benchmark"
+
+[lib]
+name = "knet_skb"
+path = "src/lib.rs"
+
+[profile.release]
+overflow-checks = true
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

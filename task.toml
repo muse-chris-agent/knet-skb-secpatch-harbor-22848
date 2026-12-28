@@ -1,0 +1,22 @@
+task_id = "knet-skb-secpatch-22848"
+title = "OS Kernel Networking Security Patching"
+category = "security"
+track = "B6"
+domain = "operating-system-kernel"
+difficulty = "expert"
+seed = 2284804
+language = "rust"
+toolchain = "rust 1.82.0"
+time_limit_hours = 72
+workspace = "environment/workspace"
+allowed_edit_scope = ["environment/workspace/src/*.rs"]
+instruction = "instruction.md"
+solution = "solution/solve.sh"
+tests = "tests/test_outputs.py"
+rubric = "rubric/rubric.yaml"
+blocking_criteria = "rubric/blocking_criteria.yaml"
+network = "none"
+
+[resources]
+cpus = 2
+memory_gb = 4

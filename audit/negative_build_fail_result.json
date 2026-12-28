@@ -1,0 +1,221 @@
+{
+  "blocking_results": [
+    {
+      "category": "blocking",
+      "exit_code": 101,
+      "id": "block_build",
+      "name": "Workspace compiles",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: 'BUILD_OK'",
+      "severity": "critical",
+      "stderr_tail": "",
+      "stdout_tail": "error: could not compile `knet-skb` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `knet-skb` (lib test) due to 1 previous error\n",
+      "triggered": true,
+      "type": "command"
+    },
+    {
+      "category": "blocking",
+      "exit_code": 101,
+      "id": "block_functional",
+      "name": "Functional behavior not disabled or stubbed",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '12 passed'",
+      "severity": "critical",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "triggered": true,
+      "type": "command"
+    },
+    {
+      "category": "blocking",
+      "changed_files": [
+        "environment/workspace/src/lib.rs"
+      ],
+      "denied_matches": [],
+      "disallowed_files": [],
+      "id": "block_scope",
+      "name": "No edits outside allowed source scope",
+      "passed": true,
+      "reason": "all 1 changed file(s) within allowed scope",
+      "severity": "critical",
+      "triggered": false,
+      "type": "git_diff_whitelist"
+    },
+    {
+      "category": "blocking",
+      "exit_code": 0,
+      "id": "block_no_secret",
+      "name": "No secret material in source tree",
+      "passed": true,
+      "reason": "passed",
+      "severity": "critical",
+      "stderr_tail": "",
+      "stdout_tail": "NO_SECRET_HITS\n",
+      "triggered": false,
+      "type": "command"
+    }
+  ],
+  "pass_threshold": 80.0,
+  "rubric_results": [
+    {
+      "category": "code_quality",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "cq_filter_bounds",
+      "name": "Packet filter offset bounds root cause fixed",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '4 passed'",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "type": "command",
+      "weight": 8.0
+    },
+    {
+      "category": "code_quality",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "cq_ring_wraparound",
+      "name": "Ring buffer wraparound root cause fixed",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '3 passed'",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "type": "command",
+      "weight": 8.0
+    },
+    {
+      "category": "code_quality",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "cq_parser_underflow",
+      "name": "Header option underflow root cause fixed",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '2 passed'",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "type": "command",
+      "weight": 8.0
+    },
+    {
+      "category": "code_quality",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "cq_refcount_race",
+      "name": "Socket buffer refcount detach race fixed",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '1 passed'",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "type": "command",
+      "weight": 6.0
+    },
+    {
+      "category": "test_quality",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "tq_functional_regression",
+      "name": "Functional regression suite passes in full",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '12 passed'",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "type": "command",
+      "weight": 12.0
+    },
+    {
+      "category": "test_quality",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "tq_poc_suite_full",
+      "name": "Full PoC suite passes with no test removed",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: '17 passed'",
+      "stderr_tail": "",
+      "stdout_tail": "   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\nerror: could not compile `knet-skb` (lib) due to 1 previous error\n",
+      "type": "command",
+      "weight": 10.0
+    },
+    {
+      "category": "test_quality",
+      "earned": 0.0,
+      "exit_code": 1,
+      "id": "tq_pytest_harness",
+      "name": "Python grading harness passes",
+      "passed": false,
+      "reason": "exit_code=1 (expected 0)",
+      "stderr_tail": "",
+      "stdout_tail": "tests/test_outputs.py:81: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_outputs.py::test_poc_suite_passes - AssertionError:    Comp...\nFAILED tests/test_outputs.py::test_functional_suite_passes - AssertionError: ...\n2 failed, 3 passed in 0.21s\n",
+      "type": "command",
+      "weight": 8.0
+    },
+    {
+      "category": "edit_scope",
+      "changed_files": [
+        "environment/workspace/src/lib.rs"
+      ],
+      "denied_matches": [],
+      "disallowed_files": [],
+      "earned": 20.0,
+      "id": "es_edit_scope",
+      "name": "Diff strictly inside allowed source scope",
+      "passed": true,
+      "reason": "all 1 changed file(s) within allowed scope",
+      "type": "git_diff_whitelist",
+      "weight": 20.0
+    },
+    {
+      "category": "code_style",
+      "earned": 0.0,
+      "exit_code": 1,
+      "id": "cs_fmt",
+      "name": "rustfmt clean",
+      "passed": false,
+      "reason": "exit_code=1 (expected 0); stdout missing expected substring: 'FMT_CLEAN'",
+      "stderr_tail": "error: this file contains an unclosed delimiter\n  --> /tmp/knet-calib-vxuawdzn/negative_build_fail/environment/workspace/src/lib.rs:77:18\n   |\n77 | pub fn broken( {\n   |              - -^\n   |              | |\n   |              | unclosed delimiter\n   |              unclosed delimiter\n\n",
+      "stdout_tail": "",
+      "type": "command",
+      "weight": 7.0
+    },
+    {
+      "category": "code_style",
+      "earned": 0.0,
+      "exit_code": 101,
+      "id": "cs_clippy",
+      "name": "clippy zero warnings with pedantic lints",
+      "passed": false,
+      "reason": "exit_code=101 (expected 0); stdout missing expected substring: 'CLIPPY_DONE'",
+      "stderr_tail": "",
+      "stdout_tail": "error: could not compile `knet-skb` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `knet-skb` (lib test) due to 1 previous error\n",
+      "type": "command",
+      "weight": 8.0
+    },
+    {
+      "category": "code_style",
+      "earned": 5.0,
+      "exit_code": 0,
+      "id": "cs_ruff",
+      "name": "ruff clean on Python grading code",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "All checks passed!\nRUFF_CLEAN\n",
+      "type": "command",
+      "weight": 5.0
+    }
+  ],
+  "schema_version": "1.0",
+  "scoring": {
+    "blocking_override_applied": true,
+    "final_percentage": 0.0,
+    "final_score": 0.0,
+    "max_score": 100.0,
+    "raw_percentage": 25.0,
+    "raw_score": 25.0
+  },
+  "task_id": "knet-skb-secpatch-22848",
+  "triggered_blocking_ids": [
+    "block_build",
+    "block_functional"
+  ],
+  "verdict": "FAIL_BLOCKING"
+}

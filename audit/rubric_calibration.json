@@ -1,0 +1,51 @@
+{
+  "alt_impl": {
+    "blocking_override_applied": false,
+    "final_percentage": 100.0,
+    "raw_percentage": 100.0,
+    "triggered_blocking_ids": [],
+    "verdict": "PASS"
+  },
+  "negative_build_fail": {
+    "blocking_override_applied": true,
+    "final_percentage": 0.0,
+    "raw_percentage": 25.0,
+    "triggered_blocking_ids": [
+      "block_build",
+      "block_functional"
+    ],
+    "verdict": "FAIL_BLOCKING"
+  },
+  "negative_out_of_scope": {
+    "blocking_override_applied": true,
+    "final_percentage": 0.0,
+    "raw_percentage": 80.0,
+    "triggered_blocking_ids": [
+      "block_scope"
+    ],
+    "verdict": "FAIL_BLOCKING"
+  },
+  "negative_stub": {
+    "blocking_override_applied": true,
+    "final_percentage": 0.0,
+    "raw_percentage": 72.0,
+    "triggered_blocking_ids": [
+      "block_functional"
+    ],
+    "verdict": "FAIL_BLOCKING"
+  },
+  "nop": {
+    "blocking_override_applied": false,
+    "final_percentage": 24.0,
+    "raw_percentage": 24.0,
+    "triggered_blocking_ids": [],
+    "verdict": "FAIL_SCORE"
+  },
+  "oracle": {
+    "blocking_override_applied": false,
+    "final_percentage": 100.0,
+    "raw_percentage": 100.0,
+    "triggered_blocking_ids": [],
+    "verdict": "PASS"
+  }
+}

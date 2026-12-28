@@ -1,0 +1,70 @@
+{
+  "components": [
+    {
+      "category": "permissive",
+      "ecosystem": "repository",
+      "name": "LICENSE",
+      "raw_license": "MIT",
+      "source_file": "LICENSE",
+      "spdx": "MIT",
+      "version": "root"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "repository",
+      "name": "LICENSE_AND_PROVENANCE.md",
+      "raw_license": "MIT",
+      "source_file": "LICENSE_AND_PROVENANCE.md",
+      "spdx": "MIT",
+      "version": "root"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "rust",
+      "name": "knet-skb",
+      "raw_license": "MIT",
+      "source_file": "environment/workspace/Cargo.lock",
+      "spdx": "MIT",
+      "version": "0.1.0"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "rust",
+      "name": "knet-skb",
+      "raw_license": "MIT",
+      "source_file": "environment/workspace/Cargo.toml",
+      "spdx": "MIT",
+      "version": "0.1.0"
+    }
+  ],
+  "license_violations": [],
+  "policy": {
+    "blocked_licenses": [
+      "GPL",
+      "AGPL",
+      "SSPL",
+      "unknown_copyleft",
+      "proprietary"
+    ],
+    "fail_on_weak_copyleft": true,
+    "strict_unknown": true
+  },
+  "schema_version": "1.0",
+  "secret_pii_findings": [],
+  "status": "PASS",
+  "summary": {
+    "blocked_license_count": 0,
+    "ecosystems": {
+      "repository": 2,
+      "rust": 2
+    },
+    "secret_pii_finding_count": 0,
+    "suppressed_synthetic_pii_count": 0,
+    "total_components": 4,
+    "unknown_license_count": 0,
+    "weak_copyleft_count": 0
+  },
+  "suppressed_synthetic_pii": [],
+  "target": "/home/hatch/workspace/clawhunt-22848/knet-skb-secpatch-harbor-22848",
+  "weak_copyleft_warnings": []
+}

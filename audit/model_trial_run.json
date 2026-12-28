@@ -1,0 +1,25 @@
+{
+  "solver": "Muse Spark agent session (isolated workspace, no tests/rubric/solution visible)",
+  "network": "none",
+  "files_changed": [
+    "environment/workspace/src/pkt_filter.rs",
+    "environment/workspace/src/ring_buf.rs",
+    "environment/workspace/src/skb_parse.rs",
+    "environment/workspace/src/sock_ref.rs"
+  ],
+  "diff_stat": {
+    "files": 4,
+    "insertions": 135,
+    "deletions": 67
+  },
+  "diff_file": "trial/model_trial.diff",
+  "solver_verification": [
+    "cargo build --offline: succeeded",
+    "cargo fmt --check: exit 0",
+    "cargo clippy --offline -- -D warnings: exit 0",
+    "solver-authored temporary invariant checks: 4 passed plus 1 unit test"
+  ],
+  "rubric_verdict": "PASS",
+  "rubric_final_percentage": 100.0,
+  "triggered_blocking_ids": []
+}
